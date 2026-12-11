@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מסע הפלט</title>
+<meta name="claude:search" content="משחק לימוד בעברית לתרגול שאלות 'מה הפלט?' בפייתון לקורס תכנות א. השחקן עובר שלבים לפי נושא – חשבון ומודולו, תנאים, לולאות, לולאה בתוך לולאה, פונקציות ומחרוזות – צובר נקודות ורצף, מאבד לבבות על טעויות ומקבל הסבר מלא אחרי כל תשובה. כולל שלב בוס מסכם, חזרה על טעויות ודף עזר לסימנים. דומה למשחקי לימוד כמו Duolingo. דף העזר מסודר בכרטיסים לפי נושא. ההתקדמות נשמרת בחשבון.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="מסע הפלט">
+<meta name="theme-color" content="#1f7a4d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game, upbeat
+   IDEA a handheld quiz console: Python-green housing, a winding level path, a snake guide
+   PICTURE the level path with the snake on the map; in play, the code card is the board
+   COLOUR python green ground, white cards, sun yellow accent, coral for mistakes
+   TYPE Rubik for Hebrew, JetBrains Mono for code
+   LAYOUT one column up to 760px; phone keeps code, options and feedback in one screen */
+:root{color-scheme:light dark;--bg:light-dark(#1f7a4d,#0e3b25);--deep:light-dark(#155c39,#082818);--card:light-dark(#ffffff,#16241c);--ink:light-dark(#14231b,#e9f3ec);--mute:light-dark(#55665c,#9fb5a8);--sun:#ffd23f;--coral:#ff5a5f;--ok:#2fb36d;--code:light-dark(#f3f6f4,#0b1510);--line:light-dark(#dfe7e2,#2a3b31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;width:100%;max-width:100vw;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(16px,4vw,env(safe-area-inset-right)) 40px max(16px,4vw,env(safe-area-inset-left))}
+header.wrap{padding-top:max(14px,env(safe-area-inset-top))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body dir="rtl">
+<style>
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#fff}
+.top h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em;flex:1}
+.pill{display:flex;align-items:center;gap:6px;background:var(--deep);border-radius:99px;padding:6px 12px;font-weight:600;white-space:nowrap}
+.pill svg{width:18px;height:18px}
+.tbtn{background:var(--sun);color:#1b1b1b;border-radius:12px;padding:8px 14px;font-weight:600;min-height:44px}
+</style>
+<header class="wrap top" style="padding-bottom:0">
+  <h1>מסע הפלט</h1>
+  <span class="pill" title="נקודות"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 14.6 4.6 17.5l1.2-6L1.3 7.3l6.1-.7z" fill="#ffd23f"/></svg><span id="xp">0</span></span>
+  <span class="pill" title="רצף"><svg viewBox="0 0 20 20"><path d="M10 1c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-8z" fill="#ff8a3d"/></svg><span id="best">0</span></span>
+  <button class="tbtn" id="helpBtn">דף עזר</button>
+</header>
+
+<style>
+.map{background:var(--card);border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 6px 0 var(--deep)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center}
+.hero p{margin:0;color:var(--mute)}
+.hero b{color:var(--ink);font-size:20px;display:block;margin-bottom:4px}
+.path{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.lvl{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;text-align:start;background:var(--code);border-radius:18px;padding:12px;min-height:84px;border:2px solid var(--line);transition:transform .15s}
+.lvl:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ok)}
+.lvl:disabled{opacity:.5;cursor:not-allowed}
+.lvl .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 17px 'JetBrains Mono',monospace;color:#fff;background:var(--ok);direction:ltr}
+.lvl.boss{grid-column:1/-1;background:linear-gradient(135deg,#ffe58a,#ffd23f);color:#1b1b1b;border-color:#e6b800}
+.lvl.boss .ic{background:#1b1b1b;color:var(--sun)}
+.lvl h3{margin:0;font-size:17px}
+.lvl small{color:inherit;opacity:.75;display:block}
+.stars{color:#e6a800;letter-spacing:2px;font-size:15px}
+.extra{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.extra button{flex:1;min-height:48px;border-radius:14px;font-weight:600;background:var(--deep);color:#fff;padding:8px 12px}
+.extra button.warn{background:var(--coral)}
+@media(max-width:520px){.path{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr) 84px}}
+</style>
+<main class="wrap" id="app" style="padding-top:0"></main>
+
+<svg width="0" height="0" style="position:absolute;left:0;top:0;overflow:hidden" aria-hidden="true">
+  <symbol id="snake" viewBox="0 0 120 110">
+    <ellipse cx="60" cy="102" rx="46" ry="6" fill="#000" opacity=".15"/>
+    <path d="M20 92c0-18 30-18 40-6s40 12 40-6-26-20-26-36" fill="none" stroke="#2fb36d" stroke-width="18" stroke-linecap="round"/>
+    <path d="M20 92c0-18 30-18 40-6s40 12 40-6-26-20-26-36" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round"/>
+    <ellipse cx="72" cy="32" rx="24" ry="20" fill="#2fb36d"/>
+    <ellipse cx="66" cy="38" rx="16" ry="9" fill="#5fd393"/>
+    <circle cx="64" cy="26" r="7" fill="#fff"/><circle cx="82" cy="26" r="7" fill="#fff"/>
+    <circle cx="62" cy="27" r="3.5" fill="#14231b"/><circle cx="80" cy="27" r="3.5" fill="#14231b"/>
+    <path d="M56 44q-8 2-10 8m10-8q-6 6-4 10" stroke="#ff5a5f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<style>
+.play{margin-top:14px}
+.bar{display:flex;align-items:center;gap:10px;color:#fff}
+.bar .x{background:var(--deep);border-radius:12px;width:44px;height:44px;font-size:20px}
+.prog{flex:1;height:14px;background:var(--deep);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .3s}
+.hearts{display:flex;gap:3px}.hearts svg{width:24px;height:24px}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-top:12px;box-shadow:0 6px 0 var(--deep)}
+.qhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.qhead h2{margin:0;font-size:22px}
+.tag{font-size:13px;color:var(--mute)}
+pre.code{direction:ltr;text-align:left;background:var(--code);border:2px solid var(--line);border-radius:14px;padding:12px 0;margin:12px 0;font:500 15px/1.6 'JetBrains Mono',monospace;counter-reset:ln;overflow-x:auto}
+pre.code span{display:block;padding:0 14px 0 0;white-space:pre}
+pre.code span::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2.2em;padding-inline-end:.8em;text-align:right;color:var(--mute);opacity:.6}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;align-items:center;gap:10px;background:var(--code);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;padding:10px 12px;min-height:56px;text-align:start;transition:transform .1s}
+.opt:hover:not(:disabled){border-color:var(--ok)}
+.opt:active:not(:disabled){transform:translateY(2px)}
+.opt .l{flex:none;width:30px;height:30px;border-radius:9px;background:var(--line);display:grid;place-items:center;font-weight:800}
+.opt .t{font:600 16px 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+.opt .t.he{font-family:Rubik,Arial,sans-serif}
+.opt.ok{background:#d9f7e6;border-color:var(--ok);color:#0f3d24}.opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{background:#ffe1e2;border-color:var(--coral);color:#5c1013}.opt.bad .l{background:var(--coral);color:#fff}
+.opt.gone{opacity:.25}
+.tools{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.tools button{min-height:44px;border-radius:12px;padding:8px 14px;font-weight:600;background:var(--code);border:2px solid var(--line)}
+.fb{margin-top:12px;border-radius:18px;padding:14px 16px;animation:pop .25s ease-out}
+.fb.ok{background:#d9f7e6;color:#0f3d24}.fb.bad{background:#ffe1e2;color:#5c1013}
+.fb h3{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:8px}
+.fb ul{margin:6px 0;padding-inline-start:20px}
+.fb pre{direction:ltr;text-align:left;background:rgba(255,255,255,.7);border-radius:10px;padding:10px 12px;margin:8px 0 0;font:500 14px/1.6 'JetBrains Mono',monospace;overflow-x:auto;white-space:pre;color:#14231b}
+.go{display:block;width:100%;margin-top:12px;min-height:52px;border-radius:14px;background:var(--ok);color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 0 #1c7a47}
+.fb.bad .go{background:var(--coral);box-shadow:0 4px 0 #b83236}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.shake{animation:shake .3s}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}pre.code{font-size:14px}}
+.end{text-align:center}
+.end svg.m{width:140px;height:128px}
+.end h2{font-size:clamp(28px,6vw,40px);margin:6px 0}
+.big{font-size:44px;color:#e6a800;letter-spacing:6px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.grid3 div{background:var(--code);border-radius:14px;padding:10px}
+.grid3 b{display:block;font-size:24px}
+.modal{position:fixed;inset:0;background:rgba(6,20,12,.6);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:680px;max-height:92vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .25s ease-out}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:24px;max-height:86vh}}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.shead{flex:none;display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px;background:var(--card)}
+.shead h2{margin:0;font-size:26px;font-weight:800}
+.close{width:44px;height:44px;border-radius:50%;background:var(--code);font-size:18px}
+.stabs{flex:none;display:flex;gap:8px;overflow-x:auto;padding:4px 18px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.stabs a{flex:none;text-decoration:none;color:var(--ink);background:var(--code);border:2px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:15px}
+.stabs a:hover{border-color:var(--ok)}
+.sbody{overflow-y:auto;padding:4px 18px 24px;scroll-behavior:smooth}
+.sbody h3{margin:18px 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}
+.sbody h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--sun)}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.ritem{display:flex;gap:12px;align-items:center;background:var(--code);border-radius:16px;padding:10px 12px;border:1px solid var(--line)}
+.sym{flex:none;direction:ltr;min-width:54px;height:44px;padding:0 10px;border-radius:12px;background:var(--ok);color:#fff;font:700 17px 'JetBrains Mono',monospace;display:grid;place-items:center;white-space:nowrap}
+.rm{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rm span{font-weight:600;line-height:1.3}
+.ex{direction:ltr;unicode-bidi:isolate;align-self:flex-end;font:500 14px 'JetBrains Mono',monospace;color:var(--mute);white-space:nowrap;overflow-x:auto;max-width:100%}
+.ex b{color:var(--ok)}
+.nest{background:var(--code);border-radius:16px;padding:12px;border:1px solid var(--line);display:grid;gap:10px}
+.nrow{display:flex;gap:12px;align-items:center;font-weight:600}
+.nex{direction:ltr;text-align:left;margin:4px 0 0;background:var(--card);border-radius:12px;padding:12px;font:500 14px/1.6 'JetBrains Mono',monospace;overflow-x:auto}
+</style>
+
+<div class="modal" id="help" role="dialog" aria-label="דף עזר"><div class="sheet">
+<div class="shead"><h2>דף עזר</h2><button class="close" id="closeHelp" aria-label="סגור">✕</button></div>
+<nav class="stabs"><a href="#ref0">חשבון</a><a href="#ref1">השוואה והשמה</a><a href="#ref2">מילים מיוחדות</a><a href="#ref3">מחרוזות</a><a href="#refnest">לולאה כפולה</a></nav>
+<div class="sbody"><section id="ref0"><h3>חשבון</h3><div class="rgrid"><div class="ritem"><code class="sym">*</code><div class="rm"><span>כפל</span><code class="ex">3 * 4 <b>→ 12</b></code></div></div><div class="ritem"><code class="sym">/</code><div class="rm"><span>חילוק רגיל – תמיד עם נקודה</span><code class="ex">17 / 5 <b>→ 3.4</b></code></div></div><div class="ritem"><code class="sym">//</code><div class="rm"><span>חילוק שלם – כמה פעמים נכנס</span><code class="ex">17 // 5 <b>→ 3</b></code></div></div><div class="ritem"><code class="sym">%</code><div class="rm"><span>מודולו – השארית</span><code class="ex">17 % 5 <b>→ 2</b></code></div></div><div class="ritem"><code class="sym">**</code><div class="rm"><span>חזקה</span><code class="ex">2 ** 3 <b>→ 8</b></code></div></div><div class="ritem"><code class="sym">n % 10</code><div class="rm"><span>הספרה האחרונה</span><code class="ex">4815 % 10 <b>→ 5</b></code></div></div><div class="ritem"><code class="sym">n // 10</code><div class="rm"><span>מוחק את הספרה האחרונה</span><code class="ex">4815 // 10 <b>→ 481</b></code></div></div><div class="ritem"><code class="sym">n % 2 == 0</code><div class="rm"><span>בדיקה אם המספר זוגי</span><code class="ex">6 % 2 == 0 <b>→ True</b></code></div></div></div></section><section id="ref1"><h3>השוואה והשמה</h3><div class="rgrid"><div class="ritem"><code class="sym">==</code><div class="rm"><span>האם שווה? (שאלה)</span><code class="ex">5 == 5 <b>→ True</b></code></div></div><div class="ritem"><code class="sym">!=</code><div class="rm"><span>האם שונה?</span><code class="ex">5 != 3 <b>→ True</b></code></div></div><div class="ritem"><code class="sym">&gt;=</code><div class="rm"><span>גדול או שווה</span><code class="ex">4 &gt;= 4 <b>→ True</b></code></div></div><div class="ritem"><code class="sym">&lt;=</code><div class="rm"><span>קטן או שווה</span><code class="ex">5 &lt;= 4 <b>→ False</b></code></div></div><div class="ritem"><code class="sym">=</code><div class="rm"><span>השמה – שם ערך במשתנה</span><code class="ex">x = 10</code></div></div><div class="ritem"><code class="sym">+=</code><div class="rm"><span>מוסיף לערך הקיים</span><code class="ex">x += 2 <b>→ x = x + 2</b></code></div></div></div></section><section id="ref2"><h3>מילים מיוחדות</h3><div class="rgrid"><div class="ritem"><code class="sym">and</code><div class="rm"><span>שני התנאים נכונים</span><code class="ex">True and False <b>→ False</b></code></div></div><div class="ritem"><code class="sym">or</code><div class="rm"><span>מספיק שאחד נכון</span><code class="ex">True or False <b>→ True</b></code></div></div><div class="ritem"><code class="sym">not</code><div class="rm"><span>הופך את התשובה</span><code class="ex">not True <b>→ False</b></code></div></div><div class="ritem"><code class="sym">break</code><div class="rm"><span>יוצא מהלולאה לגמרי</span></div></div><div class="ritem"><code class="sym">continue</code><div class="rm"><span>מדלג לסיבוב הבא</span></div></div><div class="ritem"><code class="sym">return</code><div class="rm"><span>מחזיר ערך ויוצא מהפונקציה</span></div></div><div class="ritem"><code class="sym">range(a, b, s)</code><div class="rm"><span>מ-a עד לפני b, בקפיצות של s</span><code class="ex">range(1, 4) <b>→ 1 2 3</b></code></div></div></div></section><section id="ref3"><h3>מחרוזות</h3><div class="rgrid"><div class="ritem"><code class="sym">s[0]</code><div class="rm"><span>התו הראשון (סופרים מ-0)</span><code class="ex">"cat"[0] <b>→ c</b></code></div></div><div class="ritem"><code class="sym">s[-1]</code><div class="rm"><span>התו האחרון</span><code class="ex">"cat"[-1] <b>→ t</b></code></div></div><div class="ritem"><code class="sym">s[a:b]</code><div class="rm"><span>חיתוך – מ-a עד לפני b</span><code class="ex">"keyboard"[:3] <b>→ key</b></code></div></div><div class="ritem"><code class="sym">len(s)</code><div class="rm"><span>כמה תווים</span><code class="ex">len("Hi!") <b>→ 3</b></code></div></div><div class="ritem"><code class="sym">+</code><div class="rm"><span>הדבקת מחרוזות</span><code class="ex">"3" + "4" <b>→ 34</b></code></div></div></div></section><section id="refnest"><h3>לולאה בתוך לולאה</h3>
+<div class="nest"><div class="nrow"><code class="sym">i</code><span>החיצונית – מתקדמת לאט, צעד אחד בכל פעם</span></div>
+<div class="nrow"><code class="sym">j</code><span>הפנימית – רצה מההתחלה עד הסוף בכל סיבוב של i</span></div>
+<pre class="nex">for i in range(2):      # outer
+    for j in range(3):  # inner
+        print(i, j)
+
+i=0:  j=0  j=1  j=2
+i=1:  j=0  j=1  j=2
+runs = 2 * 3 = 6</pre></div></section>
+</div></div></div>
+<script>
+{
+const QS = [{"t":"math","src":"בוחן","q":"","c":"print(17 % 5, 17 // 5)","o":["2 3.4","3.4 2","2 3","3 2"],"a":2,"he":["מודולו נותן את השארית. חילוק שלם נותן כמה פעמים המספר נכנס, בלי שבר."],"calc":["17 // 5  →  3     (5 * 3 = 15)","17 % 5   →  2     (17 - 15 = 2)"]},{"t":"math","src":"בוחן","q":"","c":"a = \"3\"\nb = \"4\"\nprint(a + b)","o":["3 4","34","שגיאה","7"],"a":1,"he":["יש מירכאות, אז אלה מחרוזות (טקסט) ולא מספרים.","חיבור בין מחרוזות מדביק אותן אחת ליד השנייה."],"calc":["\"3\" + \"4\"  →  \"34\""]},{"t":"math","src":"בוחן","q":"","c":"x = int(4.9)\nprint(x + 1)","o":["5","5.9","6","שגיאה"],"a":0,"he":["הפונקציה int חותכת את כל מה שאחרי הנקודה. היא לא מעגלת!"],"calc":["int(4.9)  →  4","4 + 1     →  5"]},{"t":"math","src":"בוחן","q":"","c":"print(\"A\", \"B\", sep=\"-\")","o":["A-B-","A-B","AB","A B"],"a":1,"he":["הפרמטר sep קובע מה יופיע בין הערכים, במקום רווח. הוא לא מופיע בסוף."],"calc":[]},{"t":"cond","src":"בוחן","q":"","c":"a = 10\nb = 3\nprint(a > 5 or b > 5)","o":["False","שגיאה","True","10"],"a":2,"he":["במילה or מספיק שאחד התנאים נכון."],"calc":["10 > 5  →  True","True or False  →  True"]},{"t":"cond","src":"בוחן","q":"","c":"x = 8\nif x > 5:\n    if x > 10:\n        print(\"A\")\n    else:\n        print(\"B\")\nelse:\n    print(\"C\")","o":["אין פלט","B","A","C"],"a":1,"he":["שמונה גדול מחמש, אז נכנסים לתנאי הראשון.","שמונה לא גדול מעשר, אז הולכים ל else הפנימי ומדפיסים B."],"calc":[]},{"t":"cond","src":"בוחן","q":"","c":"print(not (3 > 2) and 5 > 1)","o":["True","שגיאה","not True","False"],"a":3,"he":["קודם מחשבים את not, ורק אחר כך את and.","במילה and צריך ששני התנאים יהיו נכונים."],"calc":["not (3 > 2)  →  not True  →  False","False and True  →  False"]},{"t":"loop","src":"בוחן","q":"","c":"for i in range(10, 0, -3):\n    print(i, end=\" \")","o":["10 7 4 1","10 7 4 1 0","10 7 4","9 6 3"],"a":0,"he":["בפונקציה range יש שלושה מספרים: התחלה, סוף, קפיצה. מתחילים בעשר ויורדים בשלוש כל פעם.","מספר הסוף אף פעם לא נכלל."],"calc":["10 → 7 → 4 → 1"]},{"t":"loop","src":"בוחן","q":"","c":"total = 0\ni = 1\nwhile i <= 4:\n    total += i * i\n    i += 1\nprint(total)","o":["24","10","14","30"],"a":3,"he":["כל סיבוב מוסיף את i כפול i, כש i עולה מאחת עד ארבע."],"calc":["1*1 + 2*2 + 3*3 + 4*4","= 1 + 4 + 9 + 16 = 30"]},{"t":"loop","src":"בוחן","q":"","c":"num = 4815\nbiggest = 0\nwhile num > 0:\n    digit = num % 10\n    if digit > biggest:\n        biggest = digit\n    num = num // 10\nprint(biggest)","o":["5","4","8","18"],"a":2,"he":["מודולו עשר לוקח את הספרה האחרונה. חילוק שלם בעשר מוחק אותה.","הלולאה עוברת על הספרות מהסוף ושומרת את הגדולה."],"calc":["4815 → 5, 1, 8, 4","max  →  8"]},{"t":"loop","src":"בוחן","q":"","c":"for i in range(1, 10):\n    if i % 4 == 0:\n        break\n    print(i, end=\" \")","o":["1 2 3 5 6 7 9","1 2 3","4 8","1 2 3 4"],"a":1,"he":["התנאי נכון לראשונה כש i מגיע לארבע, כי ארבע מתחלק בארבע בלי שארית.","הפקודה break יוצאת מהלולאה לגמרי, עוד לפני שמדפיסים את ארבע."],"calc":[]},{"t":"func","src":"בוחן","q":"","c":"def sq(n):\n    return n * n\n\nprint(sq(2) * sq(3))","o":["36","13","12","6"],"a":0,"he":["הפונקציה sq מחזירה את המספר כפול עצמו."],"calc":["sq(2) → 4     sq(3) → 9","4 * 9  →  36"]},{"t":"func","src":"בוחן","q":"","c":"def show(a, b):\n    print(b, a)\n\nshow(4, 9)","o":["9 4","שגיאה","b a","4 9"],"a":0,"he":["הערכים נכנסים לפי הסדר: a מקבל ארבע, b מקבל תשע.","הפונקציה מדפיסה קודם את b ורק אז את a."],"calc":[]},{"t":"func","src":"בוחן","q":"","c":"def f():\n    print(\"Hi\", end=\" \")\n\nx = f()\nprint(x)","o":["שגיאה","Hi None","Hi Hi","None"],"a":1,"he":["הפונקציה מדפיסה Hi, אבל אין בה return.","פונקציה בלי return מחזירה None, ולכן x מקבל None."],"calc":[]},{"t":"func","src":"בוחן","q":"","c":"def change(x):\n    x = x * 2\n    return x\n\nn = 3\nn = change(n)\nprint(n)","o":["3","None","6","שגיאה"],"a":2,"he":["הפונקציה מחזירה שש, והתוצאה נשמרת בחזרה בתוך n."],"calc":[]},{"t":"func","src":"בוחן","q":"","c":"def first_even(a, b):\n    for i in range(a, b):\n        if i % 2 == 0:\n            return i\n    return -1\n\nprint(first_even(7, 12), first_even(3, 4))","o":["8 -1","7 3","8 4","8 10 -1"],"a":0,"he":["הפקודה return עוצרת את הפונקציה מיד, כבר במספר הזוגי הראשון.","בקריאה השנייה הטווח הוא רק המספר שלוש, שהוא אי זוגי, אז מגיעים לשורה האחרונה ומחזירים מינוס אחת."],"calc":["range(7, 12) → 7, 8 ...  →  8","range(3, 4)  → 3         →  -1"]},{"t":"func","src":"בוחן","q":"איזו שורה תגרום לשגיאה?","c":"def greet(name):\n    print(\"Hi\", name)","o":["x = greet(\"Dana\")","greet(\"Dana\")","greet(\"Dana\", \"Noa\")","print(greet(\"Dana\"))"],"a":2,"he":["לפונקציה יש פרמטר אחד בלבד: name.","שליחת שני ערכים גורמת לשגיאה. שאר האפשרויות חוקיות, גם אם חלקן מדפיסות None."],"calc":[]},{"t":"nest","src":"בוחן","q":"","c":"count = 0\nfor i in range(2):\n    for j in range(5):\n        if j % 2 == 0:\n            count += 1\nprint(count)","o":["4","10","3","6"],"a":3,"he":["i היא הלולאה החיצונית ורצה פעמיים. j היא הלולאה הפנימית ורצה חמש פעמים בכל סיבוב של i.","בכל סיבוב של i יש שלושה ערכים זוגיים של j, ולכן סופרים שלוש פעמיים."],"calc":["i=0:  j = 0 1 2 3 4  → even: 0 2 4  → +3","i=1:  j = 0 1 2 3 4  → even: 0 2 4  → +3","count = 3 + 3 = 6"]},{"t":"nest","src":"בוחן","q":"","c":"for i in range(3):\n    for j in range(2):\n        print(j, end=\"\")","o":["000111","012012","0101","010101"],"a":3,"he":["i היא הלולאה החיצונית ורצה שלוש פעמים. j היא הפנימית ומדפיסה אפס ואחת, בלי רווח.","בכל סיבוב של i הלולאה הפנימית רצה מההתחלה, ולכן אפס אחת מופיע שלוש פעמים."],"calc":["i=0:  j=0 j=1  →  01","i=1:  j=0 j=1  →  01","i=2:  j=0 j=1  →  01","→  010101"]},{"t":"nest","src":"בוחן","q":"","c":"for i in range(1, 4):\n    for j in range(1, 4):\n        if i == j:\n            continue\n        print(i * j, end=\" \")","o":["2 3 2 6 3 6","2 3 6","1 2 3 2 4 6 3 6 9","1 4 9"],"a":0,"he":["i חיצונית, j פנימית. הפקודה continue מדלגת על המקרים שבהם i ו j שווים, וממשיכה לסיבוב הבא."],"calc":["i=1:  1*2=2   1*3=3","i=2:  2*1=2   2*3=6","i=3:  3*1=3   3*2=6"]},{"t":"str","src":"בוחן","q":"","c":"s = \"computer\"\nprint(s[0] + s[3] + s[-2])","o":["cpr","cpe","שגיאה","cme"],"a":1,"he":["מספור התווים מתחיל מאפס. אינדקס שלילי סופר מהסוף: מינוס אחת הוא התו האחרון."],"calc":["c o m p u t e r","0 1 2 3 4 5 6 7","s[0]→c   s[3]→p   s[-2]→e"]},{"t":"str","src":"בוחן","q":"","c":"s = \"keyboard\"\nprint(s[:3], s[5:])","o":["key bard","keyb oard","ke ard","key ard"],"a":3,"he":["בחיתוך כותבים התחלה ואז סוף, והסוף לא נכלל. כשאין מספר, הכוונה מההתחלה או עד הסוף."],"calc":["k e y b o a r d","0 1 2 3 4 5 6 7","s[:3] → key    s[5:] → ard"]},{"t":"str","src":"בוחן","q":"","c":"s = \"Hello World\"\nprint(s.count(\"o\"), s.find(\"W\"))","o":["2 7","1 6","1 7","2 6"],"a":3,"he":["הפונקציה count סופרת כמה פעמים מופיעה האות o: פעם ב Hello ופעם ב World.","הפונקציה find מחזירה את המיקום של W. גם הרווח נספר כתו."],"calc":["H e l l o _ W","0 1 2 3 4 5 6"]},{"t":"str","src":"בוחן","q":"","c":"s = \"abc\"\nr = \"\"\nfor ch in s:\n    r = r + ch + \"-\"\nprint(r)","o":["c-b-a-","-a-b-c","a-b-c-","a-b-c"],"a":2,"he":["כל סיבוב מוסיף אות ואחריה מקף, גם אחרי האות האחרונה."],"calc":["\"a-\"  →  \"a-b-\"  →  \"a-b-c-\""]},{"t":"str","src":"בוחן","q":"","c":"s = \"Python3\"\nprint(s.lower().isdigit(), len(s))","o":["False 7","True 6","True 7","False 6"],"a":0,"he":["הפונקציה isdigit מחזירה True רק אם כל התווים ספרות. כאן יש אותיות, אז False.","הפונקציה len סופרת את כל התווים במחרוזת."],"calc":["P y t h o n 3  →  7"]},{"t":"math","src":"חדש","q":"","c":"print(23 % 4, 23 // 4)","o":["5 3","3 5","5.75 3","3 5.75"],"a":1,"he":["מודולו נותן את השארית. חילוק שלם נותן כמה פעמים ארבע נכנס בעשרים ושלוש."],"calc":["4 * 5 = 20","23 // 4  →  5","23 % 4   →  3     (23 - 20)"]},{"t":"math","src":"חדש","q":"","c":"print(7 % 10, 7 // 10)","o":["7 0","0 7","7 0.7","0.7 0"],"a":0,"he":["כשהמספר קטן מהמחלק: חילוק שלם נותן אפס, והשארית היא המספר כולו."],"calc":["7 // 10  →  0","7 % 10   →  7"]},{"t":"math","src":"חדש","q":"","c":"print(20 / 4, 20 // 4)","o":["5 5","5 5.0","5.0 5","5.0 5.0"],"a":2,"he":["חילוק רגיל תמיד מחזיר מספר עם נקודה, גם כשהתוצאה שלמה. חילוק שלם מחזיר מספר שלם."],"calc":["20 / 4   →  5.0","20 // 4  →  5"]},{"t":"math","src":"חדש","q":"","c":"print(2 * 3 + 4 % 3)","o":["10","6","3","7"],"a":3,"he":["כפל ומודולו מחושבים לפני חיבור."],"calc":["2 * 3  →  6","4 % 3  →  1","6 + 1  →  7"]},{"t":"math","src":"חדש","q":"","c":"print(2 ** 3, 10 - 2 * 3)","o":["8 4","6 24","8 24","6 4"],"a":0,"he":["שתי כוכביות זה חזקה. כפל מחושב לפני חיסור."],"calc":["2 ** 3     →  8","10 - 2*3   →  10 - 6  →  4"]},{"t":"math","src":"חדש","q":"","c":"n = 352\nprint(n % 10 + n // 100)","o":["7","5","35","2.3"],"a":1,"he":["מודולו עשר נותן את ספרת האחדות. חילוק שלם במאה נותן את ספרת המאות."],"calc":["352 % 10   →  2","352 // 100 →  3","2 + 3      →  5"]},{"t":"math","src":"חדש","q":"","c":"x = 5\nx += 3\nx = x * 2\nprint(x)","o":["10","13","16","8"],"a":2,"he":["הסימן פלוס שווה מוסיף לערך הקיים. אחר כך מכפילים בשתיים."],"calc":["x = 5","x += 3     →  x = 8","x = 8 * 2  →  16"]},{"t":"cond","src":"חדש","q":"","c":"x = 10\nprint(x == 10, x != 10)","o":["True False","True True","False True","10 10"],"a":0,"he":["שני שווה זו שאלה: האם שווה? סימן קריאה ושווה זו שאלה: האם שונה?"],"calc":["10 == 10  →  True","10 != 10  →  False"]},{"t":"cond","src":"חדש","q":"","c":"a = 4\nb = 7\nprint(a >= 4 and b < 5)","o":["True","שגיאה","4","False"],"a":3,"he":["במילה and שני התנאים צריכים להיות נכונים. התנאי השני לא נכון."],"calc":["4 >= 4  →  True","7 < 5   →  False","True and False  →  False"]},{"t":"cond","src":"חדש","q":"","c":"x = 15\nif x % 3 == 0 and x % 5 == 0:\n    print(\"A\")\nelif x % 3 == 0:\n    print(\"B\")\nelse:\n    print(\"C\")","o":["A","B","A B","C"],"a":0,"he":["חמש עשרה מתחלק גם בשלוש וגם בחמש, אז התנאי הראשון נכון.","אחרי שתנאי אחד נכון, לא בודקים את ה elif."],"calc":["15 % 3  →  0     0 == 0  →  True","15 % 5  →  0     0 == 0  →  True"]},{"t":"loop","src":"חדש","q":"","c":"for i in range(1, 11):\n    if i % 3 == 0:\n        print(i, end=\" \")","o":["1 2 4 5 7 8 10","3 6 9 12","3 6 9","0 3 6 9"],"a":2,"he":["הטווח הוא אחת עד עשר, כי מספר הסוף לא נכלל.","מדפיסים רק מספרים שמתחלקים בשלוש בלי שארית."],"calc":["3 % 3 → 0   6 % 3 → 0   9 % 3 → 0"]},{"t":"loop","src":"חדש","q":"","c":"for i in range(2, 12, 3):\n    print(i, end=\" \")","o":["2 5 8 11 14","2 5 8 11","2 5 8","3 6 9"],"a":1,"he":["מתחילים בשתיים וקופצים בשלוש. שתים עשרה לא נכלל."],"calc":["2 → 5 → 8 → 11"]},{"t":"loop","src":"חדש","q":"","c":"n = 1234\ns = 0\nwhile n > 0:\n    s += n % 10\n    n = n // 10\nprint(s)","o":["4","1234","24","10"],"a":3,"he":["בכל סיבוב לוקחים את הספרה האחרונה, מוסיפים לסכום, ומוחקים אותה."],"calc":["n=1234  →  s=4","n=123   →  s=7","n=12    →  s=9","n=1     →  s=10"]},{"t":"loop","src":"חדש","q":"","c":"n = 507\ncount = 0\nwhile n > 0:\n    count += 1\n    n = n // 10\nprint(count)","o":["3","507","2","12"],"a":0,"he":["הלולאה סופרת כמה ספרות יש במספר: בכל סיבוב מוחקים ספרה אחת."],"calc":["507 → 50 → 5 → 0","count = 3"]},{"t":"loop","src":"חדש","q":"","c":"x = 0\nfor i in range(5):\n    if i % 2 == 1:\n        continue\n    x += i\nprint(x)","o":["4","6","10","9"],"a":1,"he":["כשהמספר אי זוגי, continue מדלג על החיבור. מחברים רק זוגיים."],"calc":["i = 0 1 2 3 4","even: 0 + 2 + 4  →  6"]},{"t":"loop","src":"חדש","q":"","c":"i = 1\nwhile i < 20:\n    i = i * 2\nprint(i)","o":["16","20","32","64"],"a":2,"he":["הלולאה עוצרת רק כש i כבר לא קטן מעשרים. בודקים את התנאי לפני כל סיבוב."],"calc":["1 → 2 → 4 → 8 → 16 → 32","32 < 20  →  False  →  stop"]},{"t":"func","src":"חדש","q":"","c":"def calc(a, b):\n    return a % b + a // b\n\nprint(calc(17, 5))","o":["5","2","3","3.4"],"a":0,"he":["הפונקציה מחזירה שארית ועוד מנה."],"calc":["17 % 5   →  2","17 // 5  →  3","2 + 3    →  5"]},{"t":"func","src":"חדש","q":"","c":"def is_even(n):\n    return n % 2 == 0\n\nprint(is_even(7), is_even(10))","o":["True False","1 0","7 10","False True"],"a":3,"he":["הפונקציה מחזירה תשובה של כן או לא: האם השארית בחלוקה לשתיים היא אפס?"],"calc":["7 % 2  →  1   1 == 0  →  False","10 % 2 →  0   0 == 0  →  True"]},{"t":"func","src":"חדש","q":"","c":"def f(x):\n    if x > 0:\n        return \"pos\"\n    print(\"neg\")\n\nprint(f(-3))","o":["neg","neg / None","pos","שגיאה"],"a":1,"he":["מינוס שלוש לא גדול מאפס, אז הפונקציה מדפיסה neg.","היא לא מגיעה לשום return, אז היא מחזירה None, וזה מה שמודפס אחר כך."],"calc":[]},{"t":"nest","src":"חדש","q":"","c":"count = 0\nfor i in range(3):\n    for j in range(4):\n        count += 1\nprint(count)","o":["7","3","12","4"],"a":2,"he":["i היא הלולאה החיצונית ורצה שלוש פעמים.","j היא הלולאה הפנימית ורצה ארבע פעמים בכל סיבוב של i."],"calc":["3 * 4  →  12"]},{"t":"nest","src":"חדש","q":"","c":"for i in range(1, 3):\n    for j in range(1, 3):\n        print(i * j, end=\" \")","o":["1 2 2 4","1 2 3 4","1 4","2 4"],"a":0,"he":["i חיצונית, j פנימית. לכל ערך של i, הערך j עובר על אחת ושתיים."],"calc":["i=1:  1*1=1   1*2=2","i=2:  2*1=2   2*2=4"]},{"t":"nest","src":"חדש","q":"","c":"for i in range(3):\n    for j in range(3):\n        if j == i:\n            break\n        print(j, end=\"\")","o":["012012","000","0112","001"],"a":3,"he":["break יוצא רק מהלולאה הפנימית, והחיצונית ממשיכה.","הלולאה הפנימית נעצרת כש j מגיע לערך של i."],"calc":["i=0:  j=0 break         →  (nothing)","i=1:  j=0 print, j=1 break  →  0","i=2:  j=0, j=1 print, j=2 break  →  01","→  001"]},{"t":"loop","src":"חדש","q":"","c":"for i in range(3):\n    print(\"*\" * (i + 1))","o":["*** / ** / *","* / ** / ***","* ** ***","***"],"a":1,"he":["כפל של מחרוזת במספר חוזר עליה מספר פעמים."],"calc":["i=0  →  \"*\" * 1  →  *","i=1  →  \"*\" * 2  →  **","i=2  →  \"*\" * 3  →  ***"]},{"t":"str","src":"חדש","q":"","c":"s = \"program\"\nprint(s[1:4], s[-1])","o":["prog m","rogr a","rog m","pro m"],"a":2,"he":["בחיתוך, הסוף לא נכלל. מינוס אחת הוא התו האחרון."],"calc":["p r o g r a m","0 1 2 3 4 5 6","s[1:4] → rog    s[-1] → m"]},{"t":"str","src":"חדש","q":"","c":"s = \"banana\"\nprint(s.count(\"a\"), s.find(\"n\"), len(s))","o":["3 2 6","3 3 6","2 2 6","3 2 5"],"a":0,"he":["count סופרת כמה פעמים מופיעה האות. find מחזירה את המיקום של ההופעה הראשונה."],"calc":["b a n a n a","0 1 2 3 4 5","count a → 3   find n → 2   len → 6"]},{"t":"str","src":"חדש","q":"","c":"s = \"Hi\"\nprint(s * 3, s.upper())","o":["HiHiHi hi","Hi3 HI","שגיאה","HiHiHi HI"],"a":3,"he":["כפל מחרוזת במספר חוזר עליה. upper הופכת לאותיות גדולות."],"calc":["\"Hi\" * 3   →  HiHiHi","\"Hi\".upper() →  HI"]},{"t":"str","src":"חדש","q":"","c":"s = \"abc\"\nr = \"\"\nfor ch in s:\n    r = ch + r\nprint(r)","o":["abc","cba","a-b-c","cab"],"a":1,"he":["כל אות חדשה נכנסת לפני מה שכבר יש, כך שהמחרוזת יוצאת הפוכה."],"calc":["\"a\"  →  \"ba\"  →  \"cba\""]},{"t":"str","src":"חדש","q":"","c":"s = \"a1b2c3\"\ncount = 0\nfor ch in s:\n    if ch.isdigit():\n        count += 1\nprint(count)","o":["3","6","0","123"],"a":0,"he":["isdigit בודקת אם התו הוא ספרה. יש שלוש ספרות במחרוזת."],"calc":["a 1 b 2 c 3","digits: 1 2 3  →  3"]}];
+const LEVELS = [
+  {id:'math', name:'חשבון ומודולו', icon:'%', sub:'* / // %'},
+  {id:'cond', name:'תנאים והשוואות', icon:'==', sub:'if, and, or, not'},
+  {id:'loop', name:'לולאות', icon:'for', sub:'range, while, break'},
+  {id:'nest', name:'לולאה בתוך לולאה', icon:'i,j', sub:'חיצונית ופנימית'},
+  {id:'func', name:'פונקציות', icon:'def', sub:'return ו-None'},
+  {id:'str', name:'מחרוזות', icon:'"s"', sub:'חיתוך, count, find'},
+  {id:'boss', name:'בוס: בוחן מלא', icon:'25', sub:'25 שאלות מעורבבות, כמו במבחן', boss:true}
+];
+const KEY = 'output-quest-v1';
+const LET = ['א','ב','ג','ד'];
+let S = {xp:0, best:0, stars:{}, wrong:[]};
+let G = null;
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const heart = on => `<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${on ? '#ff5a5f' : 'rgba(255,255,255,.25)'}"/></svg>`;
+
+// Cloud save: progress kept in the artifact's private per-user db doc, so it survives app restarts
+let DOC = null, busy = false, again = false;
+function cloudPush(){ if (!DOC) return; if (busy) { again = true; return; } busy = true;
+  DOC.set({xp:S.xp, best:S.best, stars:S.stars, wrong:S.wrong, at:Date.now()}).catch(() => {}).finally(() => { busy = false; if (again) { again = false; cloudPush(); } }); }
+function merge(r){ // keep the best of local and saved progress
+  S.xp = Math.max(S.xp, r.xp || 0); S.best = Math.max(S.best, r.best || 0);
+  for (const k in (r.stars || {})) S.stars[k] = Math.max(S.stars[k] || 0, r.stars[k]);
+  for (const i of (r.wrong || [])) if (!S.wrong.includes(i)) S.wrong.push(i); }
+async function cloudInit(){ try {
+  const use = window.claude && window.claude.use; if (!use) return;
+  const [db, user] = await Promise.all([use('db'), use('user')]); if (!db || !user) return;
+  const id = await user.id(); if (!id) return;
+  const doc = db.doc('data/users/' + id + '/progress');
+  const snap = await doc.get();
+  if (snap.exists) { merge(snap.data()); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} hud(); if (!G) showMap(); }
+  DOC = doc; cloudPush();
+} catch(e){} }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} hud(); cloudPush(); }
+function hud(){ document.getElementById('xp').textContent = S.xp; document.getElementById('best').textContent = S.best; }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function unlocked(i){ if (i === 0) return true; if (LEVELS[i].boss) return LEVELS.slice(0, -1).every(l => S.stars[l.id]); return !!S.stars[LEVELS[i - 1].id]; }
+function starStr(n){ return '★'.repeat(n) + '☆'.repeat(3 - n); }
+
+function showMap(){
+  G = null;
+  const done = LEVELS.filter(l => S.stars[l.id]).length;
+  app.innerHTML = `<section class="map">
+    <div class="hero"><div><b>${done === 0 ? 'יאללה, מתחילים!' : `השלמת ${done} מתוך ${LEVELS.length} שלבים`}</b>
+      <p>בכל שלב: 3 לבבות, נקודות על כל תשובה נכונה, ובונוס על רצף. אחרי כל תשובה – הסבר למה.</p></div>
+      <svg viewBox="0 0 120 110"><use href="#snake"/></svg></div>
+    <div class="path">${LEVELS.map((l, i) => {
+      const st = S.stars[l.id] || 0, open = unlocked(i), n = l.boss ? 25 : QS.filter(q => q.t === l.id).length;
+      return `<button class="lvl${l.boss ? ' boss' : ''}" data-i="${i}" ${open ? '' : 'disabled'}>
+        <span class="ic">${esc(l.icon)}</span>
+        <span><h3>${i + 1}. ${esc(l.name)}</h3><small>${open ? esc(l.sub) + ' · ' + n + ' שאלות' : (l.boss ? 'נפתח אחרי כל השלבים' : 'נפתח אחרי השלב הקודם')}</small>
+        <span class="stars">${open ? starStr(st) : ''}</span></span></button>`; }).join('')}</div>
+    <div class="extra">
+      ${S.wrong.length ? `<button class="warn" id="rev">חזרה על טעויות (${S.wrong.length})</button>` : ''}
+      <button id="all">אימון חופשי: כל 53 השאלות</button>
+      <button id="reset">איפוס התקדמות</button>
+    </div></section>`;
+  app.querySelectorAll('.lvl').forEach(b => b.onclick = () => startLevel(LEVELS[+b.dataset.i]));
+  const r = document.getElementById('rev'); if (r) r.onclick = () => start('review', 'חזרה על טעויות', S.wrong.map(i => QS[i]), 99);
+  document.getElementById('all').onclick = () => start('all', 'אימון חופשי', shuffle(QS), 99);
+  document.getElementById('reset').onclick = e => { if (e.target.dataset.sure) { S = {xp:0, best:0, stars:{}, wrong:[]}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} hud(); if (DOC) DOC.set({xp:0, best:0, stars:{}, wrong:[], at:Date.now()}).catch(() => {}); showMap(); } else { e.target.dataset.sure = 1; e.target.textContent = 'בטוח? לחץ שוב'; } };
+}
+
+function startLevel(l){
+  const list = l.boss ? shuffle(QS).slice(0, 25) : shuffle(QS.filter(q => q.t === l.id));
+  start(l.id, l.name, list, l.boss ? 5 : 3);
+}
+function start(id, name, list, lives){
+  G = {id, name, list, i:0, lives, max:lives, streak:0, mistakes:0, pts:0, answered:false, used5050:false};
+  render();
+}
+
+function render(){
+  const q = G.list[G.i], qi = QS.indexOf(q);
+  const hearts = G.max > 5 ? '' : Array.from({length:G.max}, (_, k) => heart(k < G.lives)).join('');
+  const optIdx = [0, 1, 2, 3];
+  app.innerHTML = `<section class="play">
+    <div class="bar"><button class="x" id="quit" aria-label="חזרה למפה">✕</button>
+      <div class="prog"><i style="width:${G.i / G.list.length * 100}%"></i></div>
+      <div class="hearts">${hearts}</div></div>
+    <div class="card" id="qc">
+      <div class="qhead"><h2>${esc(q.q || 'מה יודפס?')}</h2><span class="tag">${esc(G.name)} · ${G.i + 1}/${G.list.length} · ${q.src === 'בוחן' ? 'מהבוחן לדוגמה' : 'שאלה חדשה'}${G.streak > 1 ? ' · רצף ' + G.streak : ''}</span></div>
+      <pre class="code">${q.c.split('\n').map(l => `<span>${esc(l) || ' '}</span>`).join('')}</pre>
+      <div class="opts">${optIdx.map(k => `<button class="opt" data-k="${k}"><span class="l">${LET[k]}</span><span class="t${/[֐-׿]/.test(q.o[k]) ? ' he' : ''}">${esc(q.o[k])}</span></button>`).join('')}</div>
+      <div class="tools"><button id="fifty">50:50 – מוריד 2 תשובות (‎-5 נקודות)</button></div>
+      <div id="fbx"></div>
+    </div></section>`;
+  document.getElementById('quit').onclick = showMap;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.k, qi));
+  const f = document.getElementById('fifty');
+  f.onclick = () => { if (G.answered || G.used5050) return; G.used5050 = true; S.xp = Math.max(0, S.xp - 5); save();
+    shuffle([0, 1, 2, 3].filter(k => k !== q.a)).slice(0, 2).forEach(k => { const b = app.querySelector(`.opt[data-k="${k}"]`); b.classList.add('gone'); b.disabled = true; });
+    f.disabled = true; };
+  G.answered = false; G.used5050 = false;
+}
+
+function answer(k, qi){
+  if (G.answered) return; G.answered = true;
+  const q = G.list[G.i], ok = k === q.a;
+  app.querySelectorAll('.opt').forEach(b => { b.disabled = true; const kk = +b.dataset.k; if (kk === q.a) b.classList.add('ok'); else if (kk === k) b.classList.add('bad'); });
+  document.getElementById('fifty').disabled = true;
+  if (ok) { G.streak++; const p = 10 + Math.min(G.streak - 1, 5) * 2; G.pts += p; S.xp += p; S.best = Math.max(S.best, G.streak); S.wrong = S.wrong.filter(i => i !== qi); }
+  else { G.streak = 0; G.mistakes++; G.lives--; if (!S.wrong.includes(qi)) S.wrong.push(qi); document.getElementById('qc').classList.add('shake'); }
+  save();
+  const last = G.i === G.list.length - 1 || G.lives <= 0;
+  const praise = ['מעולה!', 'בול!', 'יפה מאוד!', 'נכון!', 'אלוף!'][Math.floor(Math.random() * 5)];
+  document.getElementById('fbx').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">
+    <h3>${ok ? praise + (G.streak > 2 ? ` רצף ${G.streak}` : '') : `לא נורא – התשובה הנכונה היא ${LET[q.a]}`}</h3>
+    <b>למה?</b><ul>${q.he.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    ${q.calc.length ? `<pre>${q.calc.map(esc).join('\n')}</pre>` : ''}
+    <button class="go" id="next">${last ? 'לסיכום' : 'המשך'}</button></div>`;
+  const nx = document.getElementById('next'); nx.focus({preventScroll:true});
+  nx.scrollIntoView({behavior:'smooth', block:'nearest'});
+  nx.onclick = () => { if (last) finish(); else { G.i++; render(); window.scrollTo({top:0}); } };
+}
+
+function finish(){
+  const total = G.i + 1, right = total - G.mistakes, failed = G.lives <= 0 && G.i < G.list.length - 1;
+  const lv = LEVELS.find(l => l.id === G.id);
+  let stars = 0;
+  if (!failed) stars = G.mistakes === 0 ? 3 : G.mistakes <= 2 ? 2 : 1;
+  if (lv && stars > (S.stars[lv.id] || 0)) { S.stars[lv.id] = stars; save(); }
+  app.innerHTML = `<section class="card end" style="margin-top:14px">
+    <svg class="m" viewBox="0 0 120 110"><use href="#snake"/></svg>
+    <h2>${failed ? 'נגמרו הלבבות' : lv ? 'השלב הושלם!' : 'סיימת!'}</h2>
+    ${lv && !failed ? `<div class="big">${starStr(stars)}</div>` : ''}
+    <p>${failed ? 'זה בדיוק בשביל זה – כל טעות נשמרה ב"חזרה על טעויות". נסה שוב את השלב.' : G.mistakes ? 'הטעויות נשמרו ב"חזרה על טעויות" במפה.' : 'בלי אף טעות. כל הכבוד!'}</p>
+    <div class="grid3"><div><b>${right}/${total}</b>נכונות</div><div><b>+${G.pts}</b>נקודות</div><div><b>${S.best}</b>רצף שיא</div></div>
+    <div class="extra"><button id="again">${failed ? 'נסה שוב' : 'שחק שוב'}</button><button id="back" style="background:var(--ok)">למפה</button></div></section>`;
+  document.getElementById('again').onclick = () => lv ? startLevel(lv) : (G.id === 'review' ? start('review', 'חזרה על טעויות', S.wrong.map(i => QS[i]), 99) : start('all', 'אימון חופשי', shuffle(QS), 99));
+  document.getElementById('back').onclick = showMap;
+}
+
+document.addEventListener('keydown', e => {
+  if (!G) return;
+  if (!G.answered && /^[1-4]$/.test(e.key)) { const b = app.querySelector(`.opt[data-k="${+e.key - 1}"]`); if (b && !b.disabled) b.click(); }
+  else if (G.answered && e.key === 'Enter') { const n = document.getElementById('next'); if (n && document.activeElement !== n) n.click(); }
+});
+const help = document.getElementById('help');
+document.getElementById('helpBtn').onclick = () => help.classList.add('on');
+document.getElementById('closeHelp').onclick = () => help.classList.remove('on');
+document.querySelectorAll('.stabs a').forEach(a => a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth', block:'start'}); });
+help.onclick = e => { if (e.target === help) help.classList.remove('on'); };
+
+function boot(d){
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) S = Object.assign(S, s); } catch(e){}
+  if (d && d.S) S = Object.assign(S, d.S);
+  hud(); showMap(); cloudInit();
+}
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
