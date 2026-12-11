@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מסע הפלט</title>
-<meta name="claude:search" content="משחק לימוד בעברית לתרגול שאלות 'מה הפלט?' בפייתון לקורס תכנות א. השחקן עובר שלבים לפי נושא – חשבון ומודולו, תנאים, לולאות, לולאה בתוך לולאה, פונקציות ומחרוזות – צובר נקודות ורצף, מאבד לבבות על טעויות ומקבל הסבר מלא אחרי כל תשובה. כולל שלב בוס מסכם, חזרה על טעויות ודף עזר לסימנים. דומה למשחקי לימוד כמו Duolingo. דף העזר מסודר בכרטיסים לפי נושא. ההתקדמות נשמרת בחשבון.">
+<meta name="claude:search" content="משחק לימוד בעברית לתרגול שאלות 'מה הפלט?' בפייתון לקורס תכנות א. השחקן עובר שלבים לפי נושא – חשבון ומודולו, תנאים, לולאות, לולאה בתוך לולאה, פונקציות ומחרוזות – צובר נקודות ורצף, מאבד לבבות על טעויות ומקבל הסבר מלא אחרי כל תשובה. כולל שלב בוס מסכם, חזרה על טעויות ודף עזר לסימנים. דומה למשחקי לימוד כמו Duolingo. דף העזר מסודר בכרטיסים לפי נושא. ההתקדמות נשמרת בחשבון. התשובות מוצגות משמאל לימין כמו בפלט אמיתי.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -103,7 +103,8 @@ pre.code span::before{counter-increment:ln;content:counter(ln);display:inline-bl
 .opt:active:not(:disabled){transform:translateY(2px)}
 .opt .l{flex:none;width:30px;height:30px;border-radius:9px;background:var(--line);display:grid;place-items:center;font-weight:800}
 .opt .t{font:600 16px 'JetBrains Mono',monospace;overflow-wrap:anywhere}
-.opt .t.he{font-family:Rubik,Arial,sans-serif}
+.opt .t{direction:ltr;unicode-bidi:isolate}
+.opt .t.he{font-family:Rubik,Arial,sans-serif;direction:rtl}
 .opt.ok{background:#d9f7e6;border-color:var(--ok);color:#0f3d24}.opt.ok .l{background:var(--ok);color:#fff}
 .opt.bad{background:#ffe1e2;border-color:var(--coral);color:#5c1013}.opt.bad .l{background:var(--coral);color:#fff}
 .opt.gone{opacity:.25}
