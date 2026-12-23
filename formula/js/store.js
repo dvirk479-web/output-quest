@@ -30,6 +30,9 @@ export async function init() {
 }
 addEventListener('visibilitychange', () => { if (document.hidden) push(); });
 export function setSub(s) { S.sub = s; changed(); }
+/** progress as text, to move it between devices */
+export const exportCode = () => btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+export function importCode(c) { try { const b = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (!b.i || !b.g) return false; S = merge(S, b); changed(); return true; } catch { return false; } }
 /** record an answer. tags: mistake types that were tested */
 export function answer(id, ok, tags = []) {
   const [b, r, w] = S.i[id] || [0, 0, 0];

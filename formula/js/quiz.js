@@ -22,17 +22,17 @@ export function wire(root, l, done) {
 const good = ['נכון!', 'בול.', 'יפה מאוד.', 'מצוין.', 'ככה עושים את זה.'];
 /** opts: {title, exam, onEnd(result)} */
 export function runQuiz(root, list, { title = '', exam = false, onEnd }) {
-  const queue = [...list], total = list.length, seen = new Set(), log = [];
+  const queue = [...list], total = list.length, log = [];
   let right = 0, left = total;
   const next = () => {
     const q = queue.shift();
     if (!q) return onEnd({ right, total, log });
-    const again = seen.has(q.id), { l, html } = optionsHtml(q.a, q.o); seen.add(q.id);
+    const again = !!q.re, { l, html } = optionsHtml(q.a, q.o);
     root.innerHTML = `<div class="prog"><div style="width:${(total - left) / total * 100}%"></div></div><section class="board"><div class="qhead"><span>${he(title)}</span><span>${again ? 'חוזרת אליך' : `נשארו ${left}`}</span></div><p class="ask">${he(q.q)}</p>${q.m ? `<div class="eq">${math(big(q.m))}</div>` : ''}${html}<div class="slot"></div></section>`;
     fit(root); scrollTo({ top: 0 });
     wire(root, l, (ok, p) => {
-      if (!again) { answer(q.id, ok, ok ? [q.g] : [q.g, p.tag]); if (ok) right++; log.push({ q, ok, p }); }
-      if (ok || exam) left--; else queue.splice(Math.min(3, queue.length), 0, q);
+      if (!again) { answer(q.key || q.id, ok, ok ? [q.g] : [q.g, p.tag]); if (ok) right++; log.push({ q, ok, p }); }
+      if (ok || exam) left--; else queue.splice(Math.min(3, queue.length), 0, { ...(q.fresh ? q.fresh() : q), re: true });
       if (exam) return next();
       const s = root.querySelector('.slot');
       s.innerHTML = `<div class="fb ${ok ? '' : 'bad'}" role="status"><b>${ok ? good[Math.random() * good.length | 0] : 'לא הפעם'}</b>${ok ? '' : explain(p, q.a)}${!ok && q.d?.length ? '<p class="exh ok">איך מגיעים לזה</p>' : ''}${details(q.d)}<button class="cta" id="next">המשך</button></div>`;

@@ -1,0 +1,12 @@
+.fives{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fives button{display:grid;gap:4px;align-content:start;background:var(--soft);border-radius:14px;padding:12px}
+.fives .fi{height:34px;color:var(--room);display:flex;align-items:center}
+.fives .fi .mx{width:auto;overflow:hidden}
+:root[data-theme=dark] .fives .fi{color:var(--cy)}@media (prefers-color-scheme:dark){.fives .fi{color:var(--cy)}}
+.fives b{font-size:17px;line-height:1.2}.fives small{color:var(--mute);font-size:14px}
+.fives .trk{display:block;margin-top:2px}.fives .trk i{display:block;height:100%;border-radius:9px;background:var(--no)}.fives .trk i.mid{background:var(--act)}.fives .trk i.good{background:var(--ok)}
+.fives .all{background:var(--room);color:#fff;align-content:center}.fives .all small{color:#fff}
+.rule{display:block;width:100%;background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:8px}
+.rule .cov{display:block;margin-top:6px;border-radius:10px;background:var(--line)}.rule .cov>*{visibility:hidden}
+.rule.open .cov{background:none}.rule.open .cov>*{visibility:visible}
+.moves{display:grid;gap:8px;margin-top:10px}.moves textarea{width:100%;min-height:70px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--board);color:var(--ink);font:16px monospace;direction:ltr}
