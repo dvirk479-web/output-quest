@@ -31,3 +31,4 @@
 .ex{margin-top:6px}.exh{font-weight:700;margin-top:12px}.exh.no{color:var(--no)}.exh.ok{color:var(--ok)}.pick{background:var(--board);border-radius:10px;padding:8px 12px;margin-top:4px;overflow-x:auto}
 .bar small{display:block;margin-top:8px;font-size:15px;line-height:1.5;text-align:right;color:var(--mut,inherit)}
 .slot{scroll-margin-top:12px}.stepbox .slot{scroll-margin-top:150px}
+.exh.why{color:var(--act)}:root{--whyc:light-dark(#b34700,#ff9d57)}.exh.why{color:var(--whyc)}

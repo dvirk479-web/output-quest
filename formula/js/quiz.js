@@ -35,7 +35,7 @@ export function runQuiz(root, list, { title = '', exam = false, onEnd }) {
       if (ok || exam) left--; else queue.splice(Math.min(3, queue.length), 0, { ...(q.fresh ? q.fresh() : q), re: true });
       if (exam) return next();
       const s = root.querySelector('.slot');
-      s.innerHTML = `<div class="fb ${ok ? '' : 'bad'}" role="status"><b>${ok ? good[Math.random() * good.length | 0] : 'לא הפעם'}</b>${ok ? '' : explain(p, q.a)}${!ok && q.d?.length ? '<p class="exh ok">איך מגיעים לזה</p>' : ''}${details(q.d)}<button class="cta" id="next">המשך</button></div>`;
+      s.innerHTML = `<div class="fb ${ok ? '' : 'bad'}" role="status"><b>${ok ? good[Math.random() * good.length | 0] : 'לא הפעם'}</b>${ok ? '' : explain(p, q.a, q)}${!ok && q.d?.length ? '<p class="exh ok">איך מגיעים לזה</p>' : ''}${details(q.d)}<button class="cta" id="next">המשך</button></div>`;
       fit(s); const n = s.querySelector('#next'); n.onclick = next; n.focus({ preventScroll: true }); s.scrollIntoView({ block: ok ? 'nearest' : 'start', behavior: 'smooth' });
     });
   };
@@ -44,5 +44,5 @@ export function runQuiz(root, list, { title = '', exam = false, onEnd }) {
 /** end screen used by every quiz */
 export function resultHtml(r, again) {
   const p = Math.round(r.right / r.total * 100), miss = r.log.filter(x => !x.ok);
-  return `<section class="board"><h2>${p >= 90 ? 'שולט בזה' : p >= 70 ? 'טוב, עוד סיבוב ואתה שם' : 'זה בדיוק מה שצריך לתרגל'}</h2><p class="score">${r.right} מתוך ${r.total}</p><p class="sub">${miss.length ? 'אלה חוזרות אליך באימון היומי:' : 'בלי אף טעות בניסיון ראשון.'}</p>${miss.map(x => `<div class="stepbox"><p>${he(x.q.q)}</p>${x.q.m ? math(big(x.q.m), 'l') : ''}${explain(x.p, x.q.a)}${details(x.q.d)}</div>`).join('')}<div class="rowx" style="margin-top:12px"><button class="cta" id="again">${again}</button></div></section>`;
+  return `<section class="board"><h2>${p >= 90 ? 'שולט בזה' : p >= 70 ? 'טוב, עוד סיבוב ואתה שם' : 'זה בדיוק מה שצריך לתרגל'}</h2><p class="score">${r.right} מתוך ${r.total}</p><p class="sub">${miss.length ? 'אלה חוזרות אליך באימון היומי:' : 'בלי אף טעות בניסיון ראשון.'}</p>${miss.map(x => `<div class="stepbox"><p>${he(x.q.q)}</p>${x.q.m ? math(big(x.q.m), 'l') : ''}${explain(x.p, x.q.a, x.q)}${details(x.q.d)}</div>`).join('')}<div class="rowx" style="margin-top:12px"><button class="cta" id="again">${again}</button></div></section>`;
 }

@@ -1,7 +1,7 @@
 /** LaTeX rendering helpers. Text starting with ~ is Hebrew, anything else is math. */
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** Hebrew text: keep every formula inside it left to right */
-export const he = s => { let r = '', i = 0; for (const m of String(s).matchAll(/(?:\(|(?<![א-ת])[+-])?[A-Za-z0-9][A-Za-z0-9()+\-=/'^|.<>]*[A-Za-z0-9)']|[A-Za-z0-9]'/g)) { const t = m[0], ok = t.split('(').length === t.split(')').length; r += esc(s.slice(i, m.index)) + (ok ? `<bdi dir="ltr">${esc(t)}</bdi>` : esc(t)); i = m.index + t.length; } return r + esc(s.slice(i)); };
+export const he = s => { let r = '', i = 0; for (const m of String(s).matchAll(/(?:\(|(?<![א-ת])[+-])?[A-Za-z0-9][A-Za-z0-9()+\-=/'^|.<>]*[A-Za-z0-9)']|[A-Za-z0-9]'|(?<![א-תA-Za-z0-9])[+-]\d/g)) { const t = m[0], ok = t.split('(').length === t.split(')').length; r += esc(s.slice(i, m.index)) + (ok ? `<bdi dir="ltr">${esc(t)}</bdi>` : esc(t)); i = m.index + t.length; } return r + esc(s.slice(i)); };
 // y' blue, u' green, v' orange, as in the formula sheets
 const paint = s => s.replace(/([yuv])'/g, (m, c) => `\\htmlClass{c${c}}{${c}'}`);
 export function math(s, cls = '') {

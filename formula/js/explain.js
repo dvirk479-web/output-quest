@@ -1,5 +1,7 @@
 /** What to show after a mistake: what was picked, why it is wrong, what to do instead. */
-import { he, show, math, big } from './tex.js';
+import { he, show, details } from './tex.js';
+import { WHY } from './why.js';
+import { numcheck } from './numcheck.js';
 import { TAGS } from './topics.js';
 /** the rule to follow for each mistake type */
 const FIX = {
@@ -42,5 +44,8 @@ const FIX = {
   fact: 'זו נוסחה לזכור בעל פה. חוזרים עליה במסך השינון.',
 };
 export const fixOf = t => FIX[t] || '';
-/** p is the picked option {v, why, tag}; a is the right answer */
-export const explain = (p, a) => `<div class="ex"><p class="exh no">מה בחרת</p><div class="pick">${show(p.v)}</div><p class="exh no">למה זה לא נכון</p><p>${he(p.why)}</p><p class="exh ok">מה היית צריך לעשות</p><p>${he(fixOf(p.tag))}</p><p class="exh ok">התשובה הנכונה</p><div class="pick">${show(a)}</div>${TAGS[p.tag] ? `<p class="sub">סוג הטעות: ${TAGS[p.tag]}</p>` : ''}</div>`;
+/** p is the picked option {v, why, tag}; a is the right answer; q (optional) is the whole question */
+export function explain(p, a, q) {
+  const why = q?.w || (WHY[p.tag] ? [WHY[p.tag]] : []), chk = q ? numcheck(q.m, a, p.v) : [];
+  return `<div class="ex"><p class="exh no">מה בחרת</p><div class="pick">${show(p.v)}</div><p class="exh no">למה זה לא נכון</p><p>${he(p.why)}</p>${why.length ? `<p class="exh why">למה זה ככה</p>${details(why)}` : ''}${chk.length ? `<p class="exh why">הוכחה עם מספרים</p>${details(chk)}` : ''}<p class="exh ok">מה היית צריך לעשות</p><p>${he(fixOf(p.tag))}</p><p class="exh ok">התשובה הנכונה</p><div class="pick">${show(a)}</div>${TAGS[p.tag] ? `<p class="sub">סוג הטעות: ${TAGS[p.tag]}</p>` : ''}</div>`;
+}
